@@ -41,8 +41,15 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-build-
 
-      - name: Configure (Release)
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }}
+      # clang-tidy is default-ON in CMake (design 3.5 D-5) but degrades to a
+      # configure-time WARNING when the tool is absent. On this Release /
+      # packaging job we deliberately pass -DEIB_ENABLE_CLANG_TIDY=OFF to keep
+      # it fast and its logs clean: static analysis is exercised in full by the
+      # dedicated `hardening` job below, which installs clang-tidy. There is no
+      # -Werror and clang-tidy's WarningsAsErrors is empty, so tidy findings are
+      # advisory only and never fail a build either way.
+      - name: Configure (Release, clang-tidy off)
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }} -DEIB_ENABLE_CLANG_TIDY=OFF
 
       - name: Build all targets
         run: cmake --build build --config ${{ env.BUILD_TYPE }} --parallel
@@ -59,3 +66,46 @@ jobs:
           name: edge-inference-benchmark-package
           path: build/EdgeInferenceBenchmark-*.tar.gz
           if-no-files-found: error
+
+  # Dedicated job that genuinely exercises the strict build-hardening path
+  # (design 3.5): Debug build so ASan/UBSan are active (D-3), with clang-tidy
+  # installed and ON (D-5) so C++ Core Guidelines analysis actually runs on the
+  # first-party targets. ctest runs under the sanitizers. This job is NOT the
+  # release/packaging path (that is build-test above); it is the strictness
+  # gate. Findings from clang-tidy remain advisory (no -Werror, empty
+  # WarningsAsErrors) and never fail the build; only a real ASan/UBSan error or
+  # a test failure can turn it red.
+  hardening:
+    name: Hardening (Ubuntu, Debug + ASan/UBSan + clang-tidy)
+    runs-on: ubuntu-latest
+    env:
+      # UBSan: stop on the first finding so it cannot be lost in the log.
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+      # ASan: keep LeakSanitizer on (the unit tests are short and self-contained).
+      # NOTE: LSan needs CAP_SYS_PTRACE; GitHub-hosted runners provide it. On a
+      # restricted runner without ptrace, set detect_leaks=0 here.
+      ASAN_OPTIONS: detect_leaks=1:abort_on_error=1:strict_string_checks=1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies (incl. clang-tidy)
+        run: |
+          sudo apt-get update
+          # build-essential pulls GCC with its libasan/libubsan runtimes, so no
+          # extra sanitizer runtime package is needed. clang-tidy is the only
+          # addition over the Release job.
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build libopencv-dev clang-tidy
+
+      # Configure Debug (CMAKE_BUILD_TYPE=Debug auto-enables -fsanitize=
+      # address,undefined per design 3.5 D-3; EIB_ENABLE_SANITIZERS stays OFF)
+      # and leave clang-tidy at its default-ON so it lints first-party targets.
+      - name: Configure (Debug, sanitizers + clang-tidy)
+        run: cmake -S . -B build-harden -G Ninja -DCMAKE_BUILD_TYPE=Debug -DEIB_ENABLE_CLANG_TIDY=ON
+
+      - name: Build all targets (runs clang-tidy per TU)
+        run: cmake --build build-harden --parallel
+
+      - name: Run unit tests under ASan/UBSan
+        run: ctest --test-dir build-harden --output-on-failure

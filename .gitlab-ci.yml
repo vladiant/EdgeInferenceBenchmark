@@ -5,6 +5,7 @@
 stages:
   - build
   - test
+  - hardening
 
 variables:
   BUILD_TYPE: "Release"
@@ -23,7 +24,13 @@ default:
 build:
   stage: build
   script:
-    - cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=$BUILD_TYPE
+    # clang-tidy is default-ON in CMake (design 3.5 D-5) but degrades to a
+    # configure-time WARNING when absent. On this Release / packaging job we
+    # deliberately pass -DEIB_ENABLE_CLANG_TIDY=OFF to keep it fast and its logs
+    # clean; static analysis is exercised in full by the `hardening` job below,
+    # which installs clang-tidy. There is no -Werror and WarningsAsErrors is
+    # empty, so tidy findings are advisory only and never fail a build.
+    - cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DEIB_ENABLE_CLANG_TIDY=OFF
     - cmake --build build --config $BUILD_TYPE --parallel
     - cmake --build build --target package
   artifacts:
@@ -38,3 +45,29 @@ test:
   needs: [build]
   script:
     - ctest --test-dir build --output-on-failure
+
+# Dedicated job that genuinely exercises the strict build-hardening path
+# (design 3.5): Debug build so ASan/UBSan are active (D-3), with clang-tidy
+# installed and ON (D-5) so C++ Core Guidelines analysis actually runs on the
+# first-party targets. ctest runs under the sanitizers. This is the strictness
+# gate, not the packaging path. clang-tidy findings stay advisory (no -Werror,
+# empty WarningsAsErrors); only a real ASan/UBSan error or test failure fails it.
+hardening:
+  stage: hardening
+  needs: []
+  variables:
+    # UBSan: stop on the first finding so it cannot be lost in the log.
+    UBSAN_OPTIONS: "halt_on_error=1:print_stacktrace=1"
+    # ASan: keep LeakSanitizer on (tests are short and self-contained).
+    # NOTE: LSan needs CAP_SYS_PTRACE. gitlab.com shared runners provide it; on
+    # a restricted/unprivileged runner without ptrace, set detect_leaks=0 here.
+    ASAN_OPTIONS: "detect_leaks=1:abort_on_error=1:strict_string_checks=1"
+  script:
+    # clang-tidy is installed only for this job (the Release build runs with it
+    # OFF). build-essential already provides GCC's libasan/libubsan runtimes.
+    - apt-get install -y --no-install-recommends clang-tidy
+    # CMAKE_BUILD_TYPE=Debug auto-enables -fsanitize=address,undefined (D-3);
+    # EIB_ENABLE_SANITIZERS stays OFF. clang-tidy left at its default-ON.
+    - cmake -S . -B build-harden -G Ninja -DCMAKE_BUILD_TYPE=Debug -DEIB_ENABLE_CLANG_TIDY=ON
+    - cmake --build build-harden --parallel
+    - ctest --test-dir build-harden --output-on-failure

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
+### Added
+
+- Build-hardening toolchain profile: expanded GCC warnings + hardening flags,
+  Debug ASan/UBSan, and clang-tidy (C++ Core Guidelines) scoped to first-party
+  targets (design 3.5).
+- CI: dedicated `hardening` job/stage (GitHub Actions and GitLab) that builds
+  Debug with sanitizers and clang-tidy and runs the unit tests under ASan/UBSan;
+  the Release/packaging job pins `-DEIB_ENABLE_CLANG_TIDY=OFF` to stay fast.
+
 ## [0.1.1] - 2026-09-22
 
 ### Fixed
@@ -51,4 +62,5 @@ OpenCV pipeline against a lightweight CNN on MNIST digit classification.
 - **Documentation** — requirements (SRS), design (DDS), QA report, release
   process, and this changelog.
 
+[0.2.0]: https://github.com/vladiant/EdgeInferenceBenchmark/releases/tag/v0.2.0
 [0.1.0]: https://github.com/vladiant/EdgeInferenceBenchmark/releases/tag/v0.1.0
