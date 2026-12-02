@@ -117,6 +117,53 @@ This produces:
 
 The build alone requires **no** dataset or model artifacts.
 
+### Build options
+
+All options below are plain CMake cache variables; pass them at configure time
+with `-D<NAME>=<VALUE>`.
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `EIB_BUILD_TESTS` | `ON` | Build the GoogleTest suite. |
+| `EIB_BUILD_TOOLS` | `ON` | Build the offline `eib_train_svm` trainer. |
+| `EIB_ENABLE_SANITIZERS` | `OFF` | Force-enable ASan/UBSan in **any** build config. |
+| `EIB_ENABLE_CLANG_TIDY` | `ON` | Run clang-tidy on first-party targets if it is installed. |
+
+**Sanitized debug build.** AddressSanitizer and UndefinedBehaviorSanitizer are
+applied automatically to the first-party targets in `Debug` configurations — no
+extra flag is needed:
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+To force the sanitizers on in a non-Debug config (e.g. a sanitized Release),
+set `-DEIB_ENABLE_SANITIZERS=ON`:
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DEIB_ENABLE_SANITIZERS=ON
+```
+
+**clang-tidy.** `EIB_ENABLE_CLANG_TIDY` is `ON` by default and runs clang-tidy
+(C++ Core Guidelines checks, from the repo-root `.clang-tidy`) per translation
+unit on the first-party targets, scoped to first-party headers. It needs
+`clang-tidy` installed; when the tool is absent the configure step prints a
+warning and continues, so the build still succeeds. Turn it off with
+`-DEIB_ENABLE_CLANG_TIDY=OFF` (as the Release/packaging CI job does, to stay
+fast).
+
+**Strict warnings are advisory.** `eib_apply_warnings()` applies an expanded
+strict warning + hardening flag set — the full GNU/GCC set is capability-probed
+so GCC gets everything it supports, Clang gets the supported subset, and MSVC
+uses `/W4`. These flags and clang-tidy are scoped to the **first-party** targets
+only; third-party code (OpenCV, GoogleTest) is not hardened or linted, and
+OpenCV headers are included as `SYSTEM`. There is **no** `-Werror` and
+clang-tidy's `WarningsAsErrors` is empty, so warnings and tidy findings are
+advisory and never fail a build; only a real sanitizer error or a failing test
+turns a build red.
+
 ---
 
 ## Provisioning data & models
@@ -256,9 +303,10 @@ ctest --test-dir build --output-on-failure
 ```
 EdgeInferenceBenchmark/
 ├── CMakeLists.txt              # top-level build, install, CPack
-├── VERSION                     # single source of truth for the version (0.1.0)
+├── VERSION                     # single source of truth for the version (0.2.0)
 ├── LICENSE                     # MIT
-├── cmake/EibHelpers.cmake      # warning flags, sanitizer toggle
+├── .clang-tidy                 # C++ Core Guidelines config (advisory, first-party)
+├── cmake/EibHelpers.cmake      # strict warnings, sanitizer toggle, clang-tidy wiring
 ├── include/eib/                # public headers (IClassifier, dataset, metrics, ...)
 ├── src/
 │   ├── dataset/                # MNIST IDX loader
@@ -285,7 +333,10 @@ Two mirrored pipelines run the same gate on Ubuntu:
 
 Both configure in Release, build all targets, run the 18 unit tests via `ctest`
 (the required gate), and build a TGZ package with CPack. The gate needs no MNIST
-data or model artifacts, so CI is fully self-contained. See
+data or model artifacts, so CI is fully self-contained. A dedicated `hardening`
+job (GitHub Actions) / `hardening` stage (GitLab) additionally builds in Debug
+with ASan/UBSan and clang-tidy installed, and runs the unit tests under the
+sanitizers; the Release/packaging job pins `-DEIB_ENABLE_CLANG_TIDY=OFF`. See
 [docs/release/RELEASE.md](docs/release/RELEASE.md) for the release process.
 
 ---

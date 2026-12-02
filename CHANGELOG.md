@@ -11,12 +11,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Build-hardening toolchain profile: expanded GCC warnings + hardening flags,
-  Debug ASan/UBSan, and clang-tidy (C++ Core Guidelines) scoped to first-party
-  targets (design 3.5).
+- Build-hardening toolchain profile applied to first-party targets via
+  `eib_apply_warnings()`: an expanded strict warning + hardening flag set that
+  is capability-probed, so GCC gets the full GNU set, Clang gets the supported
+  subset, and MSVC keeps `/W4` (design 3.5).
+- Repo-root `.clang-tidy` (C++ Core Guidelines) and an opt-in, per-target
+  clang-tidy wiring behind the new `EIB_ENABLE_CLANG_TIDY` option (default
+  `ON`). When the option is on but `clang-tidy` is not installed, configure
+  emits a warning and the build still succeeds. Linting is scoped to
+  first-party headers; findings are advisory (empty `WarningsAsErrors`, no
+  `-Werror`).
 - CI: dedicated `hardening` job/stage (GitHub Actions and GitLab) that builds
-  Debug with sanitizers and clang-tidy and runs the unit tests under ASan/UBSan;
-  the Release/packaging job pins `-DEIB_ENABLE_CLANG_TIDY=OFF` to stay fast.
+  Debug with ASan/UBSan and clang-tidy and runs the unit tests under the
+  sanitizers; the Release/packaging job pins `-DEIB_ENABLE_CLANG_TIDY=OFF` to
+  stay fast.
+
+### Changed
+
+- Debug builds now apply AddressSanitizer and UndefinedBehaviorSanitizer to
+  first-party targets automatically (emitted once via a generator expression).
+- `EIB_ENABLE_SANITIZERS` (default `OFF`) now **force-enables** ASan/UBSan in
+  any build configuration, not just Debug.
+- OpenCV include directories are now treated as `SYSTEM`, so third-party headers
+  are excluded from the strict first-party warning set.
 
 ## [0.1.1] - 2026-09-22
 
@@ -63,4 +80,5 @@ OpenCV pipeline against a lightweight CNN on MNIST digit classification.
   process, and this changelog.
 
 [0.2.0]: https://github.com/vladiant/EdgeInferenceBenchmark/releases/tag/v0.2.0
+[0.1.1]: https://github.com/vladiant/EdgeInferenceBenchmark/releases/tag/v0.1.1
 [0.1.0]: https://github.com/vladiant/EdgeInferenceBenchmark/releases/tag/v0.1.0

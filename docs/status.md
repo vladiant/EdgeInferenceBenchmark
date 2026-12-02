@@ -1,9 +1,9 @@
 # Project Status
 
 **Project:** EdgeInferenceBenchmark
-**Current version:** 0.1.0
-**Last updated:** 2026-09-22
-**Overall state:** Released — docs complete, ready for version tag.
+**Current version:** 0.2.0
+**Last updated:** 2026-12-02
+**Overall state:** Released — build-hardening shipped, docs complete, ready for version tag.
 
 ## Stages completed
 
@@ -13,7 +13,7 @@
 | Design | Complete | [docs/design/DESIGN.md](design/DESIGN.md) |
 | Implementation | Complete | `src/`, `apps/`, `include/eib/` |
 | QA / Verification | **PASSED** (18/18 tests, all 11 acceptance criteria) | [docs/qa/QA_REPORT.md](qa/QA_REPORT.md) |
-| Release Engineering | Complete (CI green, CPack packaging, VERSION 0.1.0) | [docs/release/RELEASE.md](release/RELEASE.md) |
+| Release Engineering | Complete (CI green, CPack packaging, VERSION 0.2.0) | [docs/release/RELEASE.md](release/RELEASE.md) |
 | Documentation | Complete (README, CHANGELOG, this status) | [README.md](../README.md), [CHANGELOG.md](../CHANGELOG.md) |
 
 ## Summary
@@ -44,8 +44,21 @@ single-thread and all-cores targets.
   `ca-certificates` so GoogleTest fetches via CMake FetchContent; configure-time
   build failure resolved. No code/behavior change. See [CHANGELOG.md](../CHANGELOG.md).
 
+- **Build hardening (0.2.0).** Shipped a first-party-scoped hardening profile:
+  an expanded, capability-probed strict warning + hardening flag set in
+  `eib_apply_warnings()`, a repo-root `.clang-tidy` (C++ Core Guidelines,
+  advisory) wired per-target behind the new `EIB_ENABLE_CLANG_TIDY` option
+  (default ON, degrades gracefully when the tool is absent), Debug builds now
+  sanitized with ASan/UBSan automatically, `EIB_ENABLE_SANITIZERS` now
+  force-enables sanitizers in any config, and OpenCV includes made `SYSTEM`. A
+  dedicated CI `hardening` job/stage builds Debug with sanitizers + clang-tidy
+  and runs the suite under ASan/UBSan. QA **PASS**: 18/18 tests, including under
+  ASan/UBSan. Design rationale in [DESIGN.md](design/DESIGN.md) section 3.5
+  (D-1..D-6). See [CHANGELOG.md](../CHANGELOG.md).
+
 ## Next step
 
-Released: `v0.1.1` (patch) — GitLab CI reliability fix. Tags `v0.1.0` and
-`v0.1.1` are published locally via the `semver-version-publish` workflow;
-VERSION reads 0.1.1.
+Version 0.2.0 is ready for its release tag. VERSION reads 0.2.0 and all
+repo-facing docs reflect the shipped build-hardening change; the `v0.2.0` tag
+itself is published by the PM via the `semver-version-publish` workflow and is
+not yet created. Tags `v0.1.0` and `v0.1.1` are already published.
