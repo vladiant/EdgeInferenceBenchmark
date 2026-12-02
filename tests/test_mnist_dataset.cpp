@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <cstddef>
 #include <cstdint>
 #include <fstream>
 #include <string>
@@ -60,13 +61,14 @@ TEST(MnistDataset, LoadsValidFixture) {
     const std::vector<eib::Sample> samples = ds.load();
 
     ASSERT_EQ(samples.size(), 5u);
-    for (int i = 0; i < 5; ++i) {
-        EXPECT_EQ(samples[i].label, i % 10);
+    for (std::size_t i = 0; i < 5; ++i) {
+        const int idx = static_cast<int>(i);
+        EXPECT_EQ(samples[i].label, idx % 10);
         EXPECT_EQ(samples[i].image.rows, 28);
         EXPECT_EQ(samples[i].image.cols, 28);
         EXPECT_EQ(samples[i].image.type(), CV_8UC1);
         EXPECT_EQ(samples[i].image.at<unsigned char>(0, 0),
-                  static_cast<unsigned char>(i % 256));
+                  static_cast<unsigned char>(idx % 256));
     }
 }
 

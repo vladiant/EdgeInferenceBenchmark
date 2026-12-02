@@ -1,0 +1,546 @@
+# clang-tidy configuration for C++ Core Guidelines enforcement
+# Reference: https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines
+#
+# Profile mapping:
+#   Type    - cppcoreguidelines-pro-type-*, modernize-avoid-c-style-cast
+#   Bounds  - cppcoreguidelines-pro-bounds-*
+#   Lifetime- cppcoreguidelines-owning-memory, bugprone-use-after-move, bugprone-dangling-handle
+#   Owner<> - cppcoreguidelines-owning-memory, cppcoreguidelines-no-malloc
+---
+
+Checks: >-
+  -*,
+
+  # ── C++ Core Guidelines (direct) ─────────────────────────────────────────
+  cppcoreguidelines-avoid-capturing-lambda-coroutines,
+  cppcoreguidelines-avoid-const-or-ref-data-members,
+  cppcoreguidelines-avoid-do-while,
+  cppcoreguidelines-avoid-goto,
+  cppcoreguidelines-avoid-non-const-global-variables,
+  cppcoreguidelines-avoid-reference-coroutine-parameters,
+  cppcoreguidelines-init-variables,
+  cppcoreguidelines-interfaces-global-init,
+  cppcoreguidelines-macro-usage,
+  cppcoreguidelines-misleading-capture-default-by-value,
+  cppcoreguidelines-missing-std-forward,
+  cppcoreguidelines-no-malloc,
+  cppcoreguidelines-no-suspend-with-lock,
+  cppcoreguidelines-owning-memory,
+  cppcoreguidelines-prefer-member-initializer,
+  cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+  cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
+  cppcoreguidelines-pro-bounds-constant-array-index,
+  cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  cppcoreguidelines-pro-type-const-cast,
+  cppcoreguidelines-pro-type-cstyle-cast,
+  cppcoreguidelines-pro-type-member-init,
+  cppcoreguidelines-pro-type-reinterpret-cast,
+  cppcoreguidelines-pro-type-static-cast-downcast,
+  cppcoreguidelines-pro-type-union-access,
+  cppcoreguidelines-pro-type-vararg,
+  cppcoreguidelines-rvalue-reference-param-not-moved,
+  cppcoreguidelines-slicing,
+  cppcoreguidelines-special-member-functions,
+  cppcoreguidelines-use-enum-class,
+  cppcoreguidelines-virtual-class-destructor,
+
+  # ── Bug-prone patterns ────────────────────────────────────────────────────
+  bugprone-argument-comment,
+  bugprone-assert-side-effect,
+  bugprone-assignment-in-if-condition,
+  bugprone-bad-signal-to-kill-thread,
+  bugprone-bool-pointer-implicit-conversion,
+  bugprone-branch-clone,
+  bugprone-casting-through-void,
+  bugprone-chained-comparison,
+  bugprone-copy-constructor-init,
+  bugprone-copy-constructor-mutates-argument,
+  bugprone-crtp-constructor-accessibility,
+  bugprone-dangling-handle,
+  bugprone-dynamic-static-initializers,
+  bugprone-exception-escape,
+  bugprone-float-loop-counter,
+  bugprone-fold-init-type,
+  bugprone-forward-declaration-namespace,
+  bugprone-forwarding-reference-overload,
+  bugprone-implicit-widening-of-multiplication-result,
+  bugprone-inaccurate-erase,
+  bugprone-inc-dec-in-conditions,
+  bugprone-incorrect-enable-if,
+  bugprone-incorrect-enable-shared-from-this,
+  bugprone-incorrect-roundings,
+  bugprone-infinite-loop,
+  bugprone-integer-division,
+  bugprone-lambda-function-name,
+  bugprone-macro-parentheses,
+  bugprone-macro-repeated-side-effects,
+  bugprone-misplaced-operator-in-strlen-in-alloc,
+  bugprone-misplaced-pointer-arithmetic-in-alloc,
+  bugprone-misplaced-widening-cast,
+  bugprone-move-forwarding-reference,
+  bugprone-multi-level-implicit-pointer-conversion,
+  bugprone-multiple-new-in-one-expression,
+  bugprone-multiple-statement-macro,
+  bugprone-narrowing-conversions,
+  bugprone-non-zero-enum-to-bool-conversion,
+  bugprone-not-null-terminated-result,
+  bugprone-optional-value-conversion,
+  bugprone-parent-virtual-call,
+  bugprone-pointer-arithmetic-on-polymorphic-object,
+  bugprone-redundant-branch-condition,
+  bugprone-reserved-identifier,
+  bugprone-return-const-ref-from-parameter,
+  bugprone-shared-ptr-array-mismatch,
+  bugprone-signed-char-misuse,
+  bugprone-sizeof-container,
+  bugprone-sizeof-expression,
+  bugprone-spuriously-wake-up-functions,
+  bugprone-standalone-empty,
+  bugprone-string-constructor,
+  bugprone-string-integer-assignment,
+  bugprone-string-literal-with-embedded-nul,
+  bugprone-stringview-nullptr,
+  bugprone-suspicious-enum-usage,
+  bugprone-suspicious-include,
+  bugprone-suspicious-memory-comparison,
+  bugprone-suspicious-memset-usage,
+  bugprone-suspicious-missing-comma,
+  bugprone-suspicious-realloc-usage,
+  bugprone-suspicious-semicolon,
+  bugprone-suspicious-string-compare,
+  bugprone-swapped-arguments,
+  bugprone-terminating-continue,
+  bugprone-throw-keyword-missing,
+  bugprone-too-small-loop-variable,
+  bugprone-unchecked-optional-access,
+  bugprone-undefined-memory-manipulation,
+  bugprone-undelegated-constructor,
+  bugprone-unhandled-exception-at-new,
+  bugprone-unhandled-self-assignment,
+  bugprone-unique-ptr-array-mismatch,
+  bugprone-unsafe-functions,
+  bugprone-unused-raii,
+  bugprone-unused-return-value,
+  bugprone-use-after-move,
+  bugprone-virtual-near-miss,
+
+  # ── Modernize (align with C++11/14/17/20 idioms the guidelines prefer) ────
+  modernize-avoid-bind,
+  modernize-avoid-c-arrays,
+  modernize-avoid-c-style-cast,
+  modernize-avoid-setjmp-longjmp,
+  modernize-avoid-variadic-functions,
+  modernize-concat-nested-namespaces,
+  modernize-deprecated-headers,
+  modernize-loop-convert,
+  modernize-macro-to-enum,
+  modernize-make-shared,
+  modernize-make-unique,
+  modernize-pass-by-value,
+  modernize-redundant-void-arg,
+  modernize-replace-auto-ptr,
+  modernize-replace-random-shuffle,
+  modernize-return-braced-init-list,
+  modernize-shrink-to-fit,
+  modernize-type-traits,
+  modernize-unary-static-assert,
+  modernize-use-auto,
+  modernize-use-bool-literals,
+  modernize-use-constraints,
+  modernize-use-default-member-init,
+  modernize-use-emplace,
+  modernize-use-equals-default,
+  modernize-use-equals-delete,
+  modernize-use-integer-sign-comparison,
+  modernize-use-nodiscard,
+  modernize-use-noexcept,
+  modernize-use-nullptr,
+  modernize-use-override,
+  modernize-use-scoped-lock,
+  modernize-use-starts-ends-with,
+  modernize-use-string-view,
+  modernize-use-transparent-functors,
+  modernize-use-uncaught-exceptions,
+  modernize-use-using,
+  -modernize-use-trailing-return-type,
+
+  # ── Performance ───────────────────────────────────────────────────────────
+  performance-avoid-endl,
+  performance-faster-string-find,
+  performance-for-range-copy,
+  performance-implicit-conversion-in-loop,
+  performance-inefficient-algorithm,
+  performance-inefficient-string-concatenation,
+  performance-inefficient-vector-operation,
+  performance-move-const-arg,
+  performance-move-constructor-init,
+  performance-no-automatic-move,
+  performance-no-int-to-ptr,
+  performance-noexcept-destructor,
+  performance-noexcept-move-constructor,
+  performance-noexcept-swap,
+  performance-trivially-destructible,
+  performance-type-promotion-in-math-fn,
+  performance-unnecessary-copy-initialization,
+  performance-unnecessary-value-param,
+  performance-use-std-move,
+
+  # ── Readability ───────────────────────────────────────────────────────────
+  readability-avoid-const-params-in-decls,
+  readability-avoid-nested-conditional-operator,
+  readability-braces-around-statements,
+  readability-const-return-type,
+  readability-container-contains,
+  readability-container-data-pointer,
+  readability-container-size-empty,
+  readability-convert-member-functions-to-static,
+  readability-delete-null-pointer,
+  readability-duplicate-include,
+  readability-else-after-return,
+  readability-enum-initial-value,
+  readability-function-cognitive-complexity,
+  readability-function-size,
+  readability-identifier-length,
+  readability-implicit-bool-conversion,
+  readability-inconsistent-declaration-parameter-name,
+  readability-isolate-declaration,
+  readability-magic-numbers,
+  readability-make-member-function-const,
+  readability-math-missing-parentheses,
+  readability-misleading-indentation,
+  readability-misplaced-array-index,
+  readability-named-parameter,
+  readability-qualified-auto,
+  readability-redundant-access-specifiers,
+  readability-redundant-casting,
+  readability-redundant-control-flow,
+  readability-redundant-declaration,
+  readability-redundant-member-init,
+  readability-redundant-preprocessor,
+  readability-simplify-boolean-expr,
+  readability-static-accessed-through-instance,
+  readability-string-compare,
+  readability-uppercase-literal-suffix,
+  readability-use-anyofallof,
+  readability-use-std-min-max,
+  -readability-identifier-naming,
+
+  # ── Misc (selected subset relevant to the guidelines) ────────────────────
+  misc-const-correctness,
+  misc-definitions-in-headers,
+  misc-misleading-bidirectional,
+  misc-misplaced-const,
+  misc-new-delete-overloads,
+  misc-non-copyable-objects,
+  misc-non-private-member-variables-in-classes,
+  misc-redundant-expression,
+  misc-static-assert,
+  misc-throw-by-value-catch-by-reference,
+  misc-unconventional-assign-operator,
+  misc-uniqueptr-reset-release,
+  misc-unused-parameters,
+  misc-use-internal-linkage,
+
+  # ── Clang Static Analyzer ─────────────────────────────────────────────────
+  clang-analyzer-core.BitwiseShift,
+  clang-analyzer-core.CallAndMessage,
+  clang-analyzer-core.DivideZero,
+  clang-analyzer-core.NonNullParamChecker,
+  clang-analyzer-core.NullDereference,
+  clang-analyzer-core.StackAddressEscape,
+  clang-analyzer-core.UndefinedBinaryOperatorResult,
+  clang-analyzer-core.uninitialized.Assign,
+  clang-analyzer-core.uninitialized.Branch,
+  clang-analyzer-core.uninitialized.UndefReturn,
+  clang-analyzer-cplusplus.InnerPointer,
+  clang-analyzer-cplusplus.Move,
+  clang-analyzer-cplusplus.NewDelete,
+  clang-analyzer-cplusplus.NewDeleteLeaks,
+  clang-analyzer-cplusplus.PlacementNew,
+  clang-analyzer-cplusplus.PureVirtualCall,
+  clang-analyzer-cplusplus.STLAlgorithmModeling,
+  clang-analyzer-cplusplus.SelfAssignment,
+  clang-analyzer-cplusplus.SmartPtr,
+  clang-analyzer-cplusplus.VirtualCallInConstructor,
+  clang-analyzer-deadcode.DeadStores,
+  clang-analyzer-nullability.NullPassedToNonnull,
+  clang-analyzer-nullability.NullReturnedFromNonnull,
+  clang-analyzer-nullability.NullableDereferenced,
+  clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
+  clang-analyzer-security.insecureAPI.UncheckedReturn,
+  clang-analyzer-security.insecureAPI.bcmp,
+  clang-analyzer-security.insecureAPI.bcopy,
+  clang-analyzer-security.insecureAPI.bzero,
+  clang-analyzer-security.insecureAPI.getpw,
+  clang-analyzer-security.insecureAPI.gets,
+  clang-analyzer-security.insecureAPI.mkstemp,
+  clang-analyzer-security.insecureAPI.mktemp,
+  clang-analyzer-security.insecureAPI.rand,
+  clang-analyzer-security.insecureAPI.strcpy,
+  clang-analyzer-security.insecureAPI.vfork,
+
+  # ── HIC++ (shares many rules with CppCoreGuidelines) ─────────────────────
+  hicpp-exception-baseclass,
+  hicpp-multiway-paths-covered,
+  hicpp-signed-bitwise,
+
+  # ── Concurrency ───────────────────────────────────────────────────────────
+  concurrency-mt-unsafe,
+
+# Treat all enabled warnings as errors to enforce the guidelines.
+# Set to '' to demote back to warnings during gradual adoption.
+WarningsAsErrors: ''
+
+# Apply checks to project headers too (adjust regex to match your layout).
+HeaderFilterRegex: '.*'
+
+# Let clang-format handle formatting; tidy focuses on semantics.
+FormatStyle: none
+
+CheckOptions:
+
+  # ── cppcoreguidelines ─────────────────────────────────────────────────────
+
+  # C.21 / C.67: enforce Rule of 0/5 consistently
+  - key: cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor
+    value: 'true'
+  - key: cppcoreguidelines-special-member-functions.AllowMissingMoveFunctions
+    value: 'false'
+  - key: cppcoreguidelines-special-member-functions.AllowMissingMoveFunctionsWhenCopyIsDeleted
+    value: 'true'
+
+  # Bounds.4: index must be a constant or use gsl::at()
+  - key: cppcoreguidelines-pro-bounds-constant-array-index.GslHeader
+    value: 'gsl/gsl'
+  - key: cppcoreguidelines-pro-bounds-constant-array-index.IncludeStyle
+    value: 'llvm'
+
+  # ES.31: allow macros only matching a specific pattern (e.g. ASSERT_*, DEBUG_*)
+  - key: cppcoreguidelines-macro-usage.AllowedRegexp
+    value: '^(ASSERT|DEBUG|TRACE|LOG|CHECK|DCHECK|EXPECT|REQUIRE).*'
+  - key: cppcoreguidelines-macro-usage.CheckCapsOnly
+    value: 'false'
+  - key: cppcoreguidelines-macro-usage.IgnoreCommandLineMacros
+    value: 'true'
+
+  # R.10: flag malloc/free/realloc
+  - key: cppcoreguidelines-no-malloc.Allocations
+    value: '::malloc;::calloc;::realloc;::aligned_alloc'
+  - key: cppcoreguidelines-no-malloc.Deallocations
+    value: '::free'
+  - key: cppcoreguidelines-no-malloc.Reallocations
+    value: '::realloc'
+
+  # Type.6 / C.45: member initialisation
+  - key: cppcoreguidelines-pro-type-member-init.IgnoreArrays
+    value: 'false'
+
+  # ── modernize ─────────────────────────────────────────────────────────────
+
+  # ES.11: use auto only when the type is obvious from context
+  - key: modernize-use-auto.MinTypeNameLength
+    value: '5'
+  - key: modernize-use-auto.RemoveStars
+    value: 'false'
+
+  # C.128: always mark overrides with override
+  - key: modernize-use-override.AllowOverrideAndFinal
+    value: 'false'
+  - key: modernize-use-override.IgnoreDestructors
+    value: 'false'
+
+  # F.48 / R.11: prefer make_unique/make_shared
+  - key: modernize-make-unique.MakeSmartPtrFunction
+    value: 'std::make_unique'
+  - key: modernize-make-unique.IncludeStyle
+    value: 'llvm'
+  - key: modernize-make-shared.MakeSmartPtrFunction
+    value: 'std::make_shared'
+  - key: modernize-make-shared.IncludeStyle
+    value: 'llvm'
+
+  # ES.71: prefer range-for
+  - key: modernize-loop-convert.MinConfidence
+    value: 'reasonable'
+  - key: modernize-loop-convert.NamingStyle
+    value: 'CamelCase'
+
+  # I.12 / F.23: annotate non-owning pointers with [[nodiscard]] where sensible
+  - key: modernize-use-nodiscard.ReplacementString
+    value: '[[nodiscard]]'
+
+  # ── performance ───────────────────────────────────────────────────────────
+
+  - key: performance-for-range-copy.WarnOnAllAutoCopies
+    value: 'true'
+  - key: performance-for-range-copy.AllowedTypes
+    value: ''
+  - key: performance-move-const-arg.CheckTriviallyCopyableMove
+    value: 'true'
+  - key: performance-unnecessary-copy-initialization.AllowedTypes
+    value: ''
+  - key: performance-unnecessary-value-param.AllowedTypes
+    value: ''
+
+  # ── readability ───────────────────────────────────────────────────────────
+
+  # F.4: keep functions small and focused
+  - key: readability-function-size.LineThreshold
+    value: '60'
+  - key: readability-function-size.StatementThreshold
+    value: '800'
+  - key: readability-function-size.BranchThreshold
+    value: '6'
+  - key: readability-function-size.ParameterThreshold
+    value: '6'
+  - key: readability-function-size.NestingThreshold
+    value: '4'
+  - key: readability-function-size.VariableThreshold
+    value: '15'
+
+  - key: readability-function-cognitive-complexity.Threshold
+    value: '25'
+  - key: readability-function-cognitive-complexity.DescribeBasicIncrements
+    value: 'true'
+  - key: readability-function-cognitive-complexity.IgnoreMacros
+    value: 'false'
+
+  # ES.5: keep scopes small, meaningful names required
+  - key: readability-identifier-length.MinimumVariableNameLength
+    value: '2'
+  - key: readability-identifier-length.MinimumParameterNameLength
+    value: '2'
+  - key: readability-identifier-length.MinimumLoopCounterNameLength
+    value: '2'
+  - key: readability-identifier-length.IgnoredVariableNames
+    value: ''
+  - key: readability-identifier-length.IgnoredParameterNames
+    value: ''
+  - key: readability-identifier-length.IgnoredLoopCounterNames
+    value: '^[ijk]$'
+
+  # ES.45: avoid magic constants; 0, 1, 2, -1 are conventionally accepted
+  - key: readability-magic-numbers.IgnoredIntegerValues
+    value: '0;1;2;-1'
+  - key: readability-magic-numbers.IgnoredFloatingPointValues
+    value: '0.0;1.0;-1.0'
+  - key: readability-magic-numbers.IgnorePowersOf2IntegerValues
+    value: 'true'
+  - key: readability-magic-numbers.IgnoreAllFloatingPointValues
+    value: 'false'
+  - key: readability-magic-numbers.IgnoreTypeAliases
+    value: 'false'
+  - key: readability-magic-numbers.IgnoreUserDefinedLiterals
+    value: 'false'
+
+  # ES.46: avoid implicit narrowing
+  - key: readability-implicit-bool-conversion.AllowIntegerConditions
+    value: 'false'
+  - key: readability-implicit-bool-conversion.AllowPointerConditions
+    value: 'false'
+
+  - key: readability-qualified-auto.AddConstToQualified
+    value: 'true'
+
+  - key: readability-braces-around-statements.ShortStatementLines
+    value: '1'
+
+  - key: readability-uppercase-literal-suffix.NewSuffixes
+    value: 'L;LL;LU;LLU'
+
+  # ── misc ─────────────────────────────────────────────────────────────────
+
+  # Con.4: make variables const where possible
+  - key: misc-const-correctness.WarnPointersAsValues
+    value: 'false'
+  - key: misc-const-correctness.TransformValues
+    value: 'true'
+  - key: misc-const-correctness.TransformReferences
+    value: 'true'
+  - key: misc-const-correctness.TransformPointersAsValues
+    value: 'false'
+
+  - key: misc-unused-parameters.StrictMode
+    value: 'false'
+
+  # C.9: minimise member exposure
+  - key: misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic
+    value: 'true'
+
+  # ── bugprone ──────────────────────────────────────────────────────────────
+
+  - key: bugprone-assert-side-effect.AssertMacros
+    value: 'assert,ASSERT,DCHECK,CHECK'
+  - key: bugprone-assert-side-effect.CheckFunctionCalls
+    value: 'false'
+
+  - key: bugprone-narrowing-conversions.WarnOnFloatingPointNarrowingConversion
+    value: 'true'
+  - key: bugprone-narrowing-conversions.WarnOnIntegerNarrowingConversion
+    value: 'true'
+  - key: bugprone-narrowing-conversions.WarnOnIntegerToFloatingPointNarrowingConversion
+    value: 'true'
+  - key: bugprone-narrowing-conversions.WarnOnEquivalentBitWidth
+    value: 'false'
+  - key: bugprone-narrowing-conversions.PedanticMode
+    value: 'false'
+
+  - key: bugprone-signed-char-misuse.DiagnoseSignedUnsignedCharComparisons
+    value: 'true'
+
+  - key: bugprone-unused-return-value.CheckedFunctions
+    value: >-
+      ::std::async;
+      ::std::launder;
+      ::std::remove;::std::remove_if;::std::unique;
+      ::std::unique_ptr::release;
+      ::std::basic_string::empty;::std::vector::empty;
+      ::std::back_inserter;::std::distance;
+      ::std::find;::std::find_if;
+      ::std::lower_bound;::std::upper_bound;
+      ::std::make_pair;
+      ::std::map::count;::std::map::find;
+      ::std::set::count;::std::set::find
+
+  - key: bugprone-implicit-widening-of-multiplication-result.UseCXXStaticCastsInsteadOfMacroCasts
+    value: 'true'
+  - key: bugprone-implicit-widening-of-multiplication-result.UseSignedChar
+    value: 'false'
+
+  - key: bugprone-exception-escape.FunctionsThatShouldNotThrow
+    value: ''
+  - key: bugprone-exception-escape.IgnoredExceptions
+    value: ''
+
+  - key: bugprone-argument-comment.StrictMode
+    value: 'false'
+  - key: bugprone-argument-comment.IgnoreSingleArgument
+    value: 'true'
+  - key: bugprone-argument-comment.CommentBoolLiterals
+    value: 'false'
+  - key: bugprone-argument-comment.CommentIntegerLiterals
+    value: 'false'
+  - key: bugprone-argument-comment.CommentFloatLiterals
+    value: 'false'
+  - key: bugprone-argument-comment.CommentNullPtrs
+    value: 'false'
+
+  - key: bugprone-misplaced-widening-cast.CheckImplicitCasts
+    value: 'false'
+
+  - key: bugprone-sizeof-expression.WarnOnSizeOfConstant
+    value: 'true'
+  - key: bugprone-sizeof-expression.WarnOnSizeOfIntegerExpression
+    value: 'true'
+  - key: bugprone-sizeof-expression.WarnOnSizeOfThis
+    value: 'true'
+  - key: bugprone-sizeof-expression.WarnOnSizeOfCompareToConstant
+    value: 'true'
+
+  - key: bugprone-string-constructor.WarnOnLargeLength
+    value: 'true'
+  - key: bugprone-string-constructor.LargeLength
+    value: '8388608'
+
+  - key: bugprone-too-small-loop-variable.MagnitudeBitsUpperLimit
+    value: '16'

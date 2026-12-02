@@ -23,6 +23,9 @@ set(EIB_TEST_SOURCES
 
 add_executable(eib_tests ${EIB_TEST_SOURCES})
 target_link_libraries(eib_tests PRIVATE eib_core GTest::gtest_main)
+# Harden/lint the first-party test target (D-1/D-4). GoogleTest itself is never
+# hardened or linted because the helper is applied per-target, not globally.
+eib_apply_warnings(eib_tests)
 
 include(GoogleTest)
 gtest_discover_tests(eib_tests)
