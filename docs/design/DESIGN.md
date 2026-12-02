@@ -219,6 +219,85 @@ This is **optional** and additive: the top-level `CMakeLists.txt` uses only
 ones without change. If adopted, note in `conanfile.py` that OpenCV must be
 configured with `ml`, `dnn`, and `imgproc` enabled.
 
+### 3.5 Build hardening / toolchain policy `(PM-approved, v0.1.1+)`
+
+The PM approved an opt-in strict-hardening profile (expanded GCC warning set,
+Debug sanitizers, clang-tidy / C++ Core Guidelines). The design goal is to adopt
+the **content** of the supplied configuration while keeping the build portable
+and scoping all strictness to **first-party targets only**. The following
+decisions are binding.
+
+**D-1 — Apply per-target via the helper, not global `add_compile_options`.**
+The supplied block uses project-wide `add_compile_options` / `add_link_options`.
+We instead fold the full flag set into the existing `eib_apply_warnings(target)`
+helper in `cmake/EibHelpers.cmake`, which is already called on exactly the
+first-party targets (`eib_core`, `edge_inference_benchmark`, `eib_train_svm`,
+`eib_tests`).
+- *Trade-off:* a global block is one line shorter but unavoidably leaks the
+  strict flags onto FetchContent'd GoogleTest and surfaces OpenCV header
+  warnings, and would break non-GCC compilers that reject GCC-only flags. The
+  per-target helper is the single mechanism that satisfies *both* the
+  portability requirement and the "first-party only" scope requirement, so the
+  minor duplication is accepted. The **flag content is adopted verbatim**; only
+  the application mechanism differs.
+
+**D-2 — Portability by capability probing, not a hand-maintained Clang list.**
+Many flags are GCC-only (`-Wduplicated-cond`, `-Wduplicated-branches`,
+`-Wlogical-op`, `-Wsuggest-final-types/-methods`, `-Warith-conversion`,
+`-Wcast-align=strict`, `-Wmaybe-uninitialized`, `-Wshift-overflow=2`,
+`-Wstrict-aliasing=3`). In the helper, iterate the GNU-family flag list and add
+each flag only if `check_cxx_compiler_flag()` accepts it (with
+`CMAKE_REQUIRED_FLAGS` carrying the unknown-warning-as-error guard so Clang's
+"unknown warning option" is treated as a failed probe rather than a false
+positive). Result: **GCC gets the full set, Clang/AppleClang get the supported
+subset automatically, nothing breaks.** MSVC bypasses the GNU list entirely and
+keeps `/W4`.
+- *Trade-off:* an explicit `CMAKE_CXX_COMPILER_ID` branch with a curated Clang
+  subset is more deterministic but needs manual upkeep as compilers evolve;
+  probing is self-maintaining and is preferred here.
+
+**D-3 — Sanitizers: one Debug-driven mechanism, no double application.**
+Sanitizers move to a generator expression inside the helper and are applied
+**once**, gated by a single OR condition so they never stack:
+`$<$<OR:$<CONFIG:Debug>,$<BOOL:${EIB_ENABLE_SANITIZERS}>>:-fsanitize=address,undefined>`
+(mirrored in `target_link_options`, non-MSVC only). `EIB_ENABLE_SANITIZERS`
+(default `OFF`) is **kept** but re-scoped: it now force-enables sanitizers in any
+config (useful for single-config Release-style generators / CI), while Debug
+multi-config builds get them automatically. The old unconditional
+`if(EIB_ENABLE_SANITIZERS) target_compile_options(... -fsanitize ...)` block is
+replaced by this genexpr so `-fsanitize` is emitted from exactly one place.
+
+**D-4 — Third-party code is never hardened or linted.**
+Because flags and clang-tidy are attached per-target (D-1), GoogleTest and
+OpenCV never receive them. To additionally silence OpenCV *header* warnings
+pulled into first-party TUs, OpenCV includes become **SYSTEM** includes
+(`target_include_directories(eib_core SYSTEM PUBLIC ${OpenCV_INCLUDE_DIRS})`).
+There is **no `-Werror`** and clang-tidy's `WarningsAsErrors` is empty, so all
+findings are advisory; this keeps the risk of the strict profile low — it informs
+but does not fail the build.
+
+**D-5 — clang-tidy is opt-in and scoped, not global.**
+Do **not** set `CMAKE_CXX_CLANG_TIDY` globally (it would lint FetchContent
+GoogleTest). Instead add a cache option `EIB_ENABLE_CLANG_TIDY` (**default
+`OFF`** so ordinary and CI builds need not have clang-tidy installed). When ON,
+the helper sets the `CXX_CLANG_TIDY` **target property** on first-party targets
+only, invoking `clang-tidy;--config-file=${CMAKE_SOURCE_DIR}/.clang-tidy`.
+The supplied `.clang-tidy` uses `HeaderFilterRegex: '.*'`, which would flood
+output with OpenCV/GoogleTest header diagnostics; override it at the invocation
+with a first-party header filter —
+`--header-filter=${CMAKE_SOURCE_DIR}/(include|src|apps|tests)/.*` — so diagnostics
+stay in our own headers while the PM's `.clang-tidy` content is used verbatim.
+- *Trade-off:* default `ON` would guarantee linting everywhere but forces every
+  contributor/CI runner to install clang-tidy and pay a large analysis cost over
+  OpenCV headers; opt-in `OFF` is the pragmatic default for a portfolio build.
+
+**D-6 — File locations.**
+`.clang-tidy` lives at the **repository root** (verbatim from the PM; it is what
+`--config-file` points at). All strict-flag, sanitizer, and clang-tidy wiring
+lives in `cmake/EibHelpers.cmake` (extending `eib_apply_warnings` or a sibling
+function it calls); the top-level `CMakeLists.txt` changes are limited to the two
+new options and the SYSTEM-include tweak — **no global `add_compile_options`**.
+
 ---
 
 ## 4. Key Interfaces
